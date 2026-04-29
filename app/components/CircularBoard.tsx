@@ -1,6 +1,8 @@
 "use client";
-import { BOARD_LAYOUT } from "../lib/statistics";
 import type { NumberStats, AnalysisResult } from "../lib/statistics";
+
+// 表示順: 1〜25の順列（統計ロジックの物理配置とは独立）
+const DISPLAY_ORDER = Array.from({ length: 25 }, (_, i) => i + 1);
 
 const W = 520;
 const CX = W / 2;
@@ -55,7 +57,7 @@ export default function CircularBoard({ result, lcdMap, selectedPocket, onTap }:
         {/* 軌道リング */}
         <circle cx={CX} cy={CY} r={RING_R} fill="none" stroke="#0f172a" strokeWidth={POCKET_R * 2 + 6} />
         {/* ポケット間の区切り線 */}
-        {BOARD_LAYOUT.map((_, i) => {
+        {DISPLAY_ORDER.map((_, i) => {
           const angle = (i / 25) * 2 * Math.PI - Math.PI / 2 - Math.PI / 25;
           const r1 = RING_R - POCKET_R - 2;
           const r2 = RING_R + POCKET_R + 2;
@@ -103,7 +105,7 @@ export default function CircularBoard({ result, lcdMap, selectedPocket, onTap }:
         <text x={CX} y={CY + 75} textAnchor="middle" fill="#334155" fontSize={9} fontFamily="sans-serif">↻ 時計回り</text>
 
         {/* ── ポケット ── */}
-        {BOARD_LAYOUT.map((num, i) => {
+        {DISPLAY_ORDER.map((num, i) => {
           const angle = (i / 25) * 2 * Math.PI - Math.PI / 2;
           const px = CX + RING_R * Math.cos(angle);
           const py = CY + RING_R * Math.sin(angle);
