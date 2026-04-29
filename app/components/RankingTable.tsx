@@ -3,11 +3,12 @@ import { NumberStats, THEORETICAL_PROB } from "../lib/statistics";
 
 interface Props {
   stats: NumberStats[];
+  lcdMap: Record<number, number | null>;
+  onSelect: (n: number) => void;
 }
 
-export default function RankingTable({ stats }: Props) {
+export default function RankingTable({ stats, lcdMap, onSelect }: Props) {
   const sorted = [...stats].sort((a, b) => b.posteriorProb - a.posteriorProb);
-  const theoreticalPct = (THEORETICAL_PROB * 100).toFixed(1);
 
   return (
     <div className="overflow-x-auto">
@@ -15,11 +16,11 @@ export default function RankingTable({ stats }: Props) {
         <thead>
           <tr className="text-xs text-slate-400 border-b border-slate-700">
             <th className="py-2 text-left pl-2">順位</th>
-            <th className="py-2 text-center">番号</th>
+            <th className="py-2 text-center">ポケット</th>
+            <th className="py-2 text-center">液晶</th>
             <th className="py-2 text-right">回数</th>
             <th className="py-2 text-right">事後確率</th>
-            <th className="py-2 text-right">95% CI下限</th>
-            <th className="py-2 text-right">95% CI上限</th>
+            <th className="py-2 text-right">CI下限</th>
             <th className="py-2 text-center">判定</th>
           </tr>
         </thead>
@@ -27,30 +28,41 @@ export default function RankingTable({ stats }: Props) {
           {sorted.map((s, i) => (
             <tr
               key={s.number}
-              className={`border-b border-slate-800 ${s.isHot ? "bg-yellow-900/30" : ""}`}
+              className={`border-b border-slate-800 cursor-pointer hover:bg-slate-700/40 transition-colors ${
+                s.isHot ? "bg-yellow-900/20" : ""
+              }`}
+              onClick={() => onSelect(s.number)}
             >
-              <td className="py-1.5 pl-2 text-slate-500">{i + 1}</td>
-              <td className="py-1.5 text-center font-bold text-white">{s.number}</td>
-              <td className="py-1.5 text-right">{s.count}</td>
-              <td className="py-1.5 text-right">{(s.posteriorProb * 100).toFixed(2)}%</td>
-              <td className={`py-1.5 text-right ${s.ciLower > THEORETICAL_PROB ? "text-yellow-400 font-bold" : ""}`}>
-                {(s.ciLower * 100).toFixed(2)}%
+              <td className="py-1.5 pl-2 text-slate-500 text-xs">{i + 1}</td>
+              <td className="py-1.5 text-center font-bold font-mono text-white">{s.number}</td>
+              <td className="py-1.5 text-center">
+                {lcdMap[s.number] != null ? (
+                  <span className="bg-purple-800 text-purple-200 rounded px-1.5 py-0.5 text-xs font-mono">
+                    {lcdMap[s.number]}
+                  </span>
+                ) : (
+                  <span className="text-slate-600 text-xs">—</span>
+                )}
               </td>
-              <td className="py-1.5 text-right">{(s.ciUpper * 100).toFixed(2)}%</td>
+              <td className="py-1.5 text-right font-mono">{s.count}</td>
+              <td className="py-1.5 text-right font-mono">{(s.posteriorProb * 100).toFixed(2)}%</td>
+              <td className={`py-1.5 text-right font-mono ${s.ciLower > THEORETICAL_PROB ? "text-yellow-400 font-bold" : ""}`}>
+                {(s.ciLower * 100).toFixed(1)}%
+              </td>
               <td className="py-1.5 text-center">
                 {s.isHot ? (
-                  <span className="text-yellow-400 font-bold">激熱🔥</span>
+                  <span className="text-yellow-400 font-bold text-xs">激熱🔥</span>
                 ) : s.ciUpper < THEORETICAL_PROB ? (
-                  <span className="text-blue-400">冷え</span>
+                  <span className="text-blue-400 text-xs">冷</span>
                 ) : (
-                  <span className="text-slate-500">普通</span>
+                  <span className="text-slate-600 text-xs">—</span>
                 )}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="text-xs text-slate-500 mt-1 pl-2">理論値: {theoreticalPct}% / 番号 （95%CI下限 &gt; 理論値 = 激熱）</p>
+      <p className="text-xs text-slate-600 mt-1 pl-2">理論値 4.0% / 隣接20%重み付きベイズ事後確率 / クリックで詳細</p>
     </div>
   );
 }
